@@ -1,0 +1,11 @@
+{
+  "mcpServers": [
+    {
+      "name": "context7",
+      "command": "npx -y @upstash/context7-mcp@latest",
+      "enabled": true,
+      "instructions": "Use this server to retrieve up-to-date documentation and code examples for Laravel 12."
+    }
+  ],
+  "projectInstructions": "Study Laravel 12 documentation using the context7 MCP server to understand best practices for converting the unfinished game Server and SlotSettings files by removing all methods from slot settings except ,SetBank,SaveLogReport GetSpinSettings getNewSpin GetRandomScatterPos GetGambleSettings GetReelStrips, be sure to extend SlotSettings with BaseSlotSettings and using data provided from GameApiController.php requests by  $slotSettings = new SlotSettings($sid, $playerId, $user, $game, $shop, $gameStateData);. All new code must be placed in /app/Games/{GameName} and return the same response as the original implementation. GameReel and reels.txt are copied to the new dir but no changes are made. afterwards run 'bun run test.js' and fix errors as they occur"
+}
