@@ -49,24 +49,24 @@ namespace App\Games\GoBananasNET
                     {
                         $postData['slotEvent'] = 'initfreespin';
                     }
-                    if( isset($postData['bet_denomination']) && $postData['bet_denomination'] >= 1 )
+                    if( isset($postData['bet.denomination']) && $postData['bet.denomination'] >= 1 )
                     {
-                        $postData['bet_denomination'] = $postData['bet_denomination'] / 100;
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet_denomination']);
+                        $postData['bet.denomination'] = $postData['bet.denomination'] / 100;
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet.denomination']);
                     }
                     else if( $slotSettings->HasGameData($slotSettings->slotId . 'GameDenom') )
                     {
-                        $postData['bet_denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                        $postData['bet.denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                     }
                     $balanceInCents = round($slotSettings->GetBalance() * $slotSettings->CurrentDenom * 100);
                     if( $postData['slotEvent'] == 'bet' )
                     {
                         $lines = 20;
-                        $betline = $postData['bet_betlevel'];
+                        $betline = $postData['bet.betlevel'];
                         if( $lines <= 0 || $betline <= 0.0001 )
                         {
                             $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet state"}';
@@ -266,11 +266,11 @@ namespace App\Games\GoBananasNET
                                 1
                             ];
                             $lines = 20;
-                            $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                            $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                            $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                            $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                             if( $postData['slotEvent'] != 'freespin' )
                             {
-                                $betline = $postData['bet_betlevel'];
+                                $betline = $postData['bet.betlevel'];
                                 $allbet = $betline * $lines;
                                 $slotSettings->UpdateJackpots($allbet);
                                 if( !isset($postData['slotEvent']) )
@@ -286,15 +286,15 @@ namespace App\Games\GoBananasNET
                                 $slotSettings->SetGameData('GoBananasNETCurrentFreeGame', 0);
                                 $slotSettings->SetGameData('GoBananasNETTotalWin', 0);
                                 $slotSettings->SetGameData('GoBananasNETBet', $betline);
-                                $slotSettings->SetGameData('GoBananasNETDenom', $postData['bet_denomination']);
+                                $slotSettings->SetGameData('GoBananasNETDenom', $postData['bet.denomination']);
                                 $slotSettings->SetGameData('GoBananasNETFreeBalance', sprintf('%01.2f', $slotSettings->GetBalance()) * 100);
                                 $bonusMpl = 1;
                             }
                             else
                             {
-                                $postData['bet_denomination'] = $slotSettings->GetGameData('GoBananasNETDenom');
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                                $postData['bet.denomination'] = $slotSettings->GetGameData('GoBananasNETDenom');
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                                 $betline = $slotSettings->GetGameData('GoBananasNETBet');
                                 $allbet = $betline * $lines;
                                 $slotSettings->SetGameData('GoBananasNETCurrentFreeGame', $slotSettings->GetGameData('GoBananasNETCurrentFreeGame') + 1);

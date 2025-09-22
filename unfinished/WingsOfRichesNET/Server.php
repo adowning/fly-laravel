@@ -47,24 +47,24 @@ namespace App\Games\WingsOfRichesNET
                     {
                         $postData['slotEvent'] = 'initfreespin';
                     }
-                    if( isset($postData['bet_denomination']) && $postData['bet_denomination'] >= 1 ) 
+                    if( isset($postData['bet.denomination']) && $postData['bet.denomination'] >= 1 ) 
                     {
-                        $postData['bet_denomination'] = $postData['bet_denomination'] / 100;
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet_denomination']);
+                        $postData['bet.denomination'] = $postData['bet.denomination'] / 100;
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet.denomination']);
                     }
                     else if( $slotSettings->HasGameData($slotSettings->slotId . 'GameDenom') ) 
                     {
-                        $postData['bet_denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                        $postData['bet.denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                     }
                     $balanceInCents = round($slotSettings->GetBalance() * $slotSettings->CurrentDenom * 100);
                     if( $postData['slotEvent'] == 'bet' ) 
                     {
                         $lines = 20;
-                        $betline = $postData['bet_betlevel'];
+                        $betline = $postData['bet.betlevel'];
                         if( $lines <= 0 || $betline <= 0.0001 ) 
                         {
                             $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet state"}';
@@ -300,11 +300,11 @@ namespace App\Games\WingsOfRichesNET
                                 1
                             ];
                             $lines = 20;
-                            $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                            $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                            $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                            $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                             if( $postData['slotEvent'] != 'freespin' ) 
                             {
-                                $betline = $postData['bet_betlevel'];
+                                $betline = $postData['bet.betlevel'];
                                 $allbet = $betline * $lines;
                                 $slotSettings->UpdateJackpots($allbet);
                                 if( !isset($postData['slotEvent']) ) 
@@ -321,15 +321,15 @@ namespace App\Games\WingsOfRichesNET
                                 $slotSettings->SetGameData($slotSettings->slotId . 'CurrentFreeGame', 0);
                                 $slotSettings->SetGameData($slotSettings->slotId . 'TotalWin', 0);
                                 $slotSettings->SetGameData($slotSettings->slotId . 'Bet', $betline);
-                                $slotSettings->SetGameData($slotSettings->slotId . 'Denom', $postData['bet_denomination']);
+                                $slotSettings->SetGameData($slotSettings->slotId . 'Denom', $postData['bet.denomination']);
                                 $slotSettings->SetGameData($slotSettings->slotId . 'FreeBalance', sprintf('%01.2f', $slotSettings->GetBalance()) * 100);
                                 $bonusMpl = 1;
                             }
                             else
                             {
-                                $postData['bet_denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'Denom');
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                                $postData['bet.denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'Denom');
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                                 $betline = $slotSettings->GetGameData($slotSettings->slotId . 'Bet');
                                 $allbet = $betline * $lines;
                                 $slotSettings->SetGameData($slotSettings->slotId . 'CurrentFreeGame', $slotSettings->GetGameData($slotSettings->slotId . 'CurrentFreeGame') + 1);

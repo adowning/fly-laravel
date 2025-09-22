@@ -47,24 +47,24 @@ namespace App\Games\WildWaterNET
                     {
                         $postData['slotEvent'] = 'initfreespin';
                     }
-                    if( isset($postData['bet_denomination']) && $postData['bet_denomination'] >= 1 ) 
+                    if( isset($postData['bet.denomination']) && $postData['bet.denomination'] >= 1 ) 
                     {
-                        $postData['bet_denomination'] = $postData['bet_denomination'] / 100;
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet_denomination']);
+                        $postData['bet.denomination'] = $postData['bet.denomination'] / 100;
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet.denomination']);
                     }
                     else if( $slotSettings->HasGameData($slotSettings->slotId . 'GameDenom') ) 
                     {
-                        $postData['bet_denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                        $postData['bet.denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                     }
                     $balanceInCents = round($slotSettings->GetBalance() * $slotSettings->CurrentDenom * 100);
                     if( $postData['slotEvent'] == 'bet' ) 
                     {
                         $lines = 20;
-                        $betline = $postData['bet_betlevel'];
+                        $betline = $postData['bet.betlevel'];
                         if( $lines <= 0 || $betline <= 0.0001 ) 
                         {
                             $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet state"}';
@@ -299,11 +299,11 @@ namespace App\Games\WildWaterNET
                                 1
                             ];
                             $lines = 20;
-                            $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                            $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                            $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                            $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                             if( $postData['slotEvent'] != 'freespin' ) 
                             {
-                                $betline = $postData['bet_betlevel'];
+                                $betline = $postData['bet.betlevel'];
                                 $allbet = $betline * $lines;
                                 $slotSettings->UpdateJackpots($allbet);
                                 if( !isset($postData['slotEvent']) ) 
@@ -319,15 +319,15 @@ namespace App\Games\WildWaterNET
                                 $slotSettings->SetGameData('WildWaterNETCurrentFreeGame', 0);
                                 $slotSettings->SetGameData('WildWaterNETTotalWin', 0);
                                 $slotSettings->SetGameData('WildWaterNETBet', $betline);
-                                $slotSettings->SetGameData('WildWaterNETDenom', $postData['bet_denomination']);
+                                $slotSettings->SetGameData('WildWaterNETDenom', $postData['bet.denomination']);
                                 $slotSettings->SetGameData('WildWaterNETFreeBalance', sprintf('%01.2f', $slotSettings->GetBalance()) * 100);
                                 $bonusMpl = 1;
                             }
                             else
                             {
-                                $postData['bet_denomination'] = $slotSettings->GetGameData('WildWaterNETDenom');
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                                $postData['bet.denomination'] = $slotSettings->GetGameData('WildWaterNETDenom');
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                                 $betline = $slotSettings->GetGameData('WildWaterNETBet');
                                 $allbet = $betline * $lines;
                                 $slotSettings->SetGameData('WildWaterNETCurrentFreeGame', $slotSettings->GetGameData('WildWaterNETCurrentFreeGame') + 1);

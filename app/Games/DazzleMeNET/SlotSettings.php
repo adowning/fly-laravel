@@ -286,52 +286,49 @@ class SlotSettings extends \App\Games\BaseSlotSettings
             $this->Percent = 100;
         }
     }
-    public function GetHistory()
-    {
-        return 'NULL';
-    }
-    public function UpdateJackpots($bet)
-    {
-        $bet = $bet * $this->CurrentDenom;
-        $count_balance = $this->count_balance;
-        $jsum = [];
-        $payJack = 0;
-        for( $i = 0; $i < count($this->jpgs); $i++ ) 
-        {
-            if( $count_balance == 0 || $this->jpgPercentZero ) 
-            {
-                $jsum[$i] = $this->jpgs[$i]->balance;
-            }
-            else if( $count_balance < $bet ) 
-            {
-                $jsum[$i] = $count_balance / 100 * $this->jpgs[$i]->percent + $this->jpgs[$i]->balance;
-            }
-            else
-            {
-                $jsum[$i] = $bet / 100 * $this->jpgs[$i]->percent + $this->jpgs[$i]->balance;
-            }
-            if( $this->jpgs[$i]->get_pay_sum() < $jsum[$i] && $this->jpgs[$i]->get_pay_sum() > 0 ) 
-            {
-                $user_id = is_array($this->user) ? $this->user['id'] : $this->user->id;
-                if( $this->jpgs[$i]->user_id && $this->jpgs[$i]->user_id != $user_id ) 
-                {
-                }
-                else
-                {
-                    $payJack = $this->jpgs[$i]->get_pay_sum() / $this->CurrentDenom;
-                    $jsum[$i] = $jsum[$i] - $this->jpgs[$i]->get_pay_sum();
-                    $this->SetBalance($this->jpgs[$i]->get_pay_sum() / $this->CurrentDenom);
-                    $this->Jackpots['jackPay'] = $payJack;
-                }
-            }
-            $this->jpgs[$i]->balance = $jsum[$i];
-        }
-        if( $payJack > 0 ) 
-        {
-            $payJack = sprintf('%01.2f', $payJack);
-            $this->Jackpots['jackPay'] = $payJack;
-        }
-    }
+
+    // public function UpdateJackpots($bet)
+    // {
+    //     $bet = $bet * $this->CurrentDenom;
+    //     $count_balance = $this->count_balance;
+    //     $jsum = [];
+    //     $payJack = 0;
+    //     for( $i = 0; $i < count($this->jpgs); $i++ ) 
+    //     {
+    //         if( $count_balance == 0 || $this->jpgPercentZero ) 
+    //         {
+    //             $jsum[$i] = $this->jpgs[$i]->balance;
+    //         }
+    //         else if( $count_balance < $bet ) 
+    //         {
+    //             $jsum[$i] = $count_balance / 100 * $this->jpgs[$i]->percent + $this->jpgs[$i]->balance;
+    //         }
+    //         else
+    //         {
+    //             $jsum[$i] = $bet / 100 * $this->jpgs[$i]->percent + $this->jpgs[$i]->balance;
+    //         }
+    //         if( $this->jpgs[$i]->get_pay_sum() < $jsum[$i] && $this->jpgs[$i]->get_pay_sum() > 0 ) 
+    //         {
+    //             $user_id = is_array($this->user) ? $this->user['id'] : $this->user->id;
+    //             if( $this->jpgs[$i]->user_id && $this->jpgs[$i]->user_id != $user_id ) 
+    //             {
+    //             }
+    //             else
+    //             {
+    //                 $payJack = $this->jpgs[$i]->get_pay_sum() / $this->CurrentDenom;
+    //                 $jsum[$i] = $jsum[$i] - $this->jpgs[$i]->get_pay_sum();
+    //                 $this->SetBalance($this->jpgs[$i]->get_pay_sum() / $this->CurrentDenom);
+    //                 $this->Jackpots['jackPay'] = $payJack;
+    //             }
+    //         }
+    //         $this->jpgs[$i]->balance = $jsum[$i];
+    //     }
+    //     if( $payJack > 0 ) 
+    //     {
+    //         $payJack = sprintf('%01.2f', $payJack);
+    //         $this->Jackpots['jackPay'] = $payJack;
+    //     }
+    // }
     public function SaveLogReport($spinSymbols, $bet, $lines, $win, $slotState)
     {
         // Removed stat creation and logging
@@ -378,8 +375,8 @@ class SlotSettings extends \App\Games\BaseSlotSettings
         $this->AllBet = $bet * $lines;
         $linesPercentConfigSpin = $this->game['lines_percent_config_spin'] ?? '';
         $linesPercentConfigBonus = $this->game['lines_percent_config_bonus'] ?? '';
-        $linesPercentConfigSpin = is_string($linesPercentConfigSpinJson) ? json_decode($linesPercentConfigSpinJson, true) : [];
-        $linesPercentConfigBonus = is_string($linesPercentConfigBonusJson) ? json_decode($linesPercentConfigBonusJson, true) : [];
+        $linesPercentConfigSpin = is_string($linesPercentConfigSpin) ? json_decode($linesPercentConfigSpin, true) : [];
+        $linesPercentConfigBonus = is_string($linesPercentConfigBonus) ? json_decode($linesPercentConfigBonus, true) : [];
         $currentPercent = is_array($this->shop) ? ($this->shop['percent'] ?? 95) : ($this->shop->percent ?? 95);
         $currentSpinWinChance = 0;
         $currentBonusWinChance = 0;

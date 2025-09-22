@@ -60,24 +60,24 @@ namespace App\Games\HalloweenJackNET
                     {
                         $postData['slotEvent'] = 'initfreespin';
                     }
-                    if( isset($postData['bet_denomination']) && $postData['bet_denomination'] >= 1 ) 
+                    if( isset($postData['bet.denomination']) && $postData['bet.denomination'] >= 1 ) 
                     {
-                        $postData['bet_denomination'] = $postData['bet_denomination'] / 100;
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet_denomination']);
+                        $postData['bet.denomination'] = $postData['bet.denomination'] / 100;
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet.denomination']);
                     }
                     else if( $slotSettings->HasGameData($slotSettings->slotId . 'GameDenom') ) 
                     {
-                        $postData['bet_denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                        $postData['bet.denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                     }
                     $balanceInCents = round($slotSettings->GetBalance() * $slotSettings->CurrentDenom * 100);
                     if( $postData['slotEvent'] == 'bet' ) 
                     {
                         $lines = 20;
-                        $betline = $postData['bet_betlevel'];
+                        $betline = $postData['bet.betlevel'];
                         if( $lines <= 0 || $betline <= 0.0001 ) 
                         {
                             $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet state"}';
@@ -318,9 +318,9 @@ namespace App\Games\HalloweenJackNET
                             $isRespin = $slotSettings->GetGameData('HalloweenJackNETIsRespin');
                             if( $postData['slotEvent'] != 'freespin' && $postData['slotEvent'] != 'respin' ) 
                             {
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                                $betline = $postData['bet_betlevel'];
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                                $betline = $postData['bet.betlevel'];
                                 $allbet = $betline * $lines;
                                 $slotSettings->UpdateJackpots($allbet);
                                 if( !isset($postData['slotEvent']) ) 
@@ -337,24 +337,24 @@ namespace App\Games\HalloweenJackNET
                                 $slotSettings->SetGameData('HalloweenJackNETCurrentFreeGame', 0);
                                 $slotSettings->SetGameData('HalloweenJackNETTotalWin', 0);
                                 $slotSettings->SetGameData('HalloweenJackNETBet', $betline);
-                                $slotSettings->SetGameData('HalloweenJackNETDenom', $postData['bet_denomination']);
+                                $slotSettings->SetGameData('HalloweenJackNETDenom', $postData['bet.denomination']);
                                 $slotSettings->SetGameData('HalloweenJackNETFreeBalance', sprintf('%01.2f', $slotSettings->GetBalance()) * 100);
                                 $bonusMpl = 1;
                             }
                             else if( $postData['slotEvent'] == 'respin' ) 
                             {
-                                $postData['bet_denomination'] = $slotSettings->GetGameData('HalloweenJackNETDenom');
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                                $postData['bet.denomination'] = $slotSettings->GetGameData('HalloweenJackNETDenom');
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                                 $betline = $slotSettings->GetGameData('HalloweenJackNETBet');
                                 $allbet = $betline * $lines;
                                 $bonusMpl = $slotSettings->slotFreeMpl;
                             }
                             else
                             {
-                                $postData['bet_denomination'] = $slotSettings->GetGameData('HalloweenJackNETDenom');
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                                $postData['bet.denomination'] = $slotSettings->GetGameData('HalloweenJackNETDenom');
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                                 $betline = $slotSettings->GetGameData('HalloweenJackNETBet');
                                 $allbet = $betline * $lines;
                                 if( !$isRespin ) 

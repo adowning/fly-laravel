@@ -375,26 +375,26 @@ use Illuminate\Support\Facades\Log;
         }
         public function GetBank($slotState = '')
         {
-            // if( $this->isBonusStart || $slotState == 'bonus' || $slotState == 'freespin' || $slotState == 'respin' )
-            // {
-            //     $slotState = 'bonus';
-            // }
-            // else
-            // {
-            //     $slotState = '';
-            // }
-            // $game = $this->game;
-            // // Handle game method call safely
-            // if (is_array($game)) {
-            //     $this->Bank = 1000; // Default value for array case
-            // } else {
-            //     $this->Bank = $game->get_gamebank($slotState);
-            // }
+            $game = $this->game;
+
+    if( $this->isBonusStart || $slotState == 'bonus' || 
+    
+    $slotState == 'freespin' || $slotState == 'respin' ) 
+            {
+                // $slotState = 'bonus';
+                 $this->Bank = $game['bonusBank'];
+            }
+            else
+            {
+                 $this->Bank = $game['slotBank'];
+            }
+            // $this->Bank = $game->get_gamebank($slotState);
             Log::info(' Bank: ' . $this->Bank);
             Log::info(' CurrentDenom: ' . $this->CurrentDenom);
 
             return $this->Bank / $this->CurrentDenom;
         }
+     
         public function GetPercent()
         {
             return $this->Percent;
@@ -402,6 +402,108 @@ use Illuminate\Support\Facades\Log;
         public function GetCountBalanceUser()
         {
             return is_array($this->user) ? $this->user['count_balance'] : $this->user->count_balance;
+        }
+        public function SetBank($sum, $slotState = '', $slotEvent = '')
+        {
+            if( $this->isBonusStart || $slotState == 'bonus' || $slotState == 'freespin' || $slotState == 'respin' )
+            {
+                $slotState = 'bonus';
+            }
+            else
+            {
+                $slotState = '';
+            }
+            if( $this->GetBank($slotState) + $sum < 0 ) 
+            {
+                $this->InternalError('Bank_   ' . $sum . '  CurrentBank_ ' . $this->GetBank($slotState) . ' CurrentState_ ' . $slotState . ' Trigger_ ' . ($this->GetBank($slotState) + $sum));
+            }
+            $sum = $sum * $this->CurrentDenom;
+            $game = $this->game;
+            $bankBonusSum = 0;
+            if( $sum > 0 && $slotEvent == 'bet' ) 
+            {
+                $this->toGameBanks = 0;
+                $this->toSlotJackBanks = 0;
+                $this->toSysJackBanks = 0;
+                $this->betProfit = 0;
+                $prc = $this->GetPercent();
+                $prc_b = 10;
+                if( $prc <= $prc_b ) 
+                {
+                    $prc_b = 0;
+                }
+                $count_balance = $this->count_balance;
+                $gameBet = $sum / $this->GetPercent() * 100;
+                if( $count_balance < $gameBet && $count_balance > 0 ) 
+                {
+                    $firstBid = $count_balance;
+                    $secondBid = $gameBet - $firstBid;
+                    if( isset($this->betRemains0) ) 
+                    {
+                        $secondBid = $this->betRemains0;
+                    }
+                    $bankSum = $firstBid / 100 * $this->GetPercent();
+                    $sum = $bankSum + $secondBid;
+                    $bankBonusSum = $firstBid / 100 * $prc_b;
+                }
+                else if( $count_balance > 0 ) 
+                {
+                    $bankBonusSum = $gameBet / 100 * $prc_b;
+                }
+                for( $i = 0; $i < count($this->jpgs); $i++ ) 
+                {
+                    if( !$this->jpgPercentZero ) 
+                    {
+                        if( $count_balance < $gameBet && $count_balance > 0 ) 
+                        {
+                            $this->toSlotJackBanks += ($count_balance / 100 * $this->jpgs[$i]->percent);
+                        }
+                        else if( $count_balance > 0 ) 
+                        {
+                            $this->toSlotJackBanks += ($gameBet / 100 * $this->jpgs[$i]->percent);
+                        }
+                    }
+                }
+                $this->toGameBanks = $sum;
+                $this->betProfit = $gameBet - $this->toGameBanks - $this->toSlotJackBanks - $this->toSysJackBanks;
+            }
+            if( $sum > 0 ) 
+            {
+                $this->toGameBanks = $sum;
+            }
+            if( $bankBonusSum > 0 )
+            {
+                $sum -= $bankBonusSum;
+                if (is_array($game)) {
+                    $game['bonusBank'] += $bankBonusSum;
+                } else {
+                    $game->bonusBank += $bankBonusSum;
+                }
+            }
+            if( $sum == 0 && $slotEvent == 'bet' && isset($this->betRemains) ) 
+            {
+                $sum = $this->betRemains;
+            }
+            if( $slotState == 'bonus' )
+            {
+                if (is_array($game)) {
+                    $game['bonusBank'] += $sum;
+                } else {
+                    $game->bonusBank += $sum;
+                }
+            }
+            else
+            {
+                if (is_array($game)) {
+                    $game['slotBank'] += $sum;
+                } else {
+                    $game->slotBank += $sum;
+                }
+            }
+            if (!is_array($game)) {
+                $game->save();
+            }
+            return $game;
         }
         public function InternalError($errcode)
         {
@@ -437,6 +539,7 @@ use Illuminate\Support\Facades\Log;
 
         public function SetBalance($sum, $slotEvent = '')
         {
+          $user = $this->user;
             if( $this->GetBalance() + $sum < 0 )
             {
                 $this->InternalError('Balance_   ' . $sum);

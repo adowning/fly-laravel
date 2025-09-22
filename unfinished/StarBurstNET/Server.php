@@ -47,24 +47,24 @@ namespace App\Games\StarBurstNET
                     {
                         $postData['slotEvent'] = 'initfreespin';
                     }
-                    if( isset($postData['bet_denomination']) && $postData['bet_denomination'] >= 1 ) 
+                    if( isset($postData['bet.denomination']) && $postData['bet.denomination'] >= 1 ) 
                     {
-                        $postData['bet_denomination'] = $postData['bet_denomination'] / 100;
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet_denomination']);
+                        $postData['bet.denomination'] = $postData['bet.denomination'] / 100;
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet.denomination']);
                     }
                     else if( $slotSettings->HasGameData($slotSettings->slotId . 'GameDenom') ) 
                     {
-                        $postData['bet_denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                        $postData['bet.denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                     }
                     $balanceInCents = round($slotSettings->GetBalance() * $slotSettings->CurrentDenom * 100);
                     if( $postData['slotEvent'] == 'bet' ) 
                     {
                         $lines = 10;
-                        $betline = $postData['bet_betlevel'];
+                        $betline = $postData['bet.betlevel'];
                         if( $lines <= 0 || $betline <= 0.0001 ) 
                         {
                             $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet state"}';
@@ -225,11 +225,11 @@ namespace App\Games\StarBurstNET
                                 2
                             ];
                             $lines = 10;
-                            $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                            $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                            $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                            $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                             if( $postData['slotEvent'] != 'freespin' ) 
                             {
-                                $betline = $postData['bet_betlevel'];
+                                $betline = $postData['bet.betlevel'];
                                 $allbet = $betline * $lines;
                                 $slotSettings->UpdateJackpots($allbet);
                                 if( !isset($postData['slotEvent']) ) 
@@ -245,7 +245,7 @@ namespace App\Games\StarBurstNET
                                 $slotSettings->SetGameData('StarBurstNETCurrentFreeGame', 0);
                                 $slotSettings->SetGameData('StarBurstNETTotalWin', 0);
                                 $slotSettings->SetGameData('StarBurstNETBet', $betline);
-                                $slotSettings->SetGameData('StarBurstNETDenom', $postData['bet_denomination']);
+                                $slotSettings->SetGameData('StarBurstNETDenom', $postData['bet.denomination']);
                                 $slotSettings->SetGameData('StarBurstNETFreeBalance', sprintf('%01.2f', $slotSettings->GetBalance()) * 100);
                                 $slotSettings->SetGameData('StarBurstNETHolds', [
                                     0, 
@@ -258,9 +258,9 @@ namespace App\Games\StarBurstNET
                             }
                             else
                             {
-                                $postData['bet_denomination'] = $slotSettings->GetGameData('StarBurstNETDenom');
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                                $postData['bet.denomination'] = $slotSettings->GetGameData('StarBurstNETDenom');
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                                 $betline = $slotSettings->GetGameData('StarBurstNETBet');
                                 $allbet = $betline * $lines;
                                 $slotSettings->SetGameData('StarBurstNETCurrentFreeGame', $slotSettings->GetGameData('StarBurstNETCurrentFreeGame') + 1);

@@ -1,5 +1,12 @@
 const fetch = require("node-fetch");
-const games = [ "DazzleMeNET"];
+const games = [
+    "CreatureFromTheBlackLagoonNET",
+    "DazzleMeNET",
+    "FortuneRangersNET",
+    "FlowersNET",
+];
+
+import fs from "fs";
 
 async function testHandleInit(gameName) {
     const url = `http://localhost:8000/api/game/${gameName}/server`;
@@ -45,6 +52,8 @@ async function testHandleInit(gameName) {
             jp_3_percent: 0,
             jp_4: 0,
             jp_4_percent: 0,
+            slotBank: 1000,
+            bonusBank: 1000,
             rezerv: 0,
             stat_in: 0,
             view: 1,
@@ -91,12 +100,13 @@ async function testHandleInit(gameName) {
             },
             body: JSON.stringify(gameStateData),
         });
+        console.log("Response status:", response.status);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const result = await response.text();
-        console.log("Spin result:", result);
+        console.log("Init result:", result.substring(0, 50));
     } catch (error) {
         console.error("Error during test:", error);
     }
@@ -115,7 +125,7 @@ async function testHandleSpin(gameName) {
             "bet.betlevel": 1,
             "bet.denomination": 5,
             "bet.betlines": "0-19",
-            slotEvent: "init",
+            slotEvent: "bet",
             wantsfreerounds: true,
             freeroundmode: false,
             wantsreels: true,
@@ -149,6 +159,8 @@ async function testHandleSpin(gameName) {
             jp_4: 0,
             jp_4_percent: 0,
             rezerv: 0,
+            slotBank: 1000,
+            bonusBank: 1000,
             stat_in: 0,
             view: 1,
             stat_out: 0,
@@ -186,18 +198,43 @@ async function testHandleSpin(gameName) {
             },
             body: JSON.stringify(spinStateData),
         });
+        console.log("Response status:", response.status);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const result = await response.text();
-        console.log("Spin result:", result);
+        console.log("Spin result:", result.substring(0, 50));
     } catch (error) {
         console.error("Error during test:", error);
     }
 }
 async function run() {
     for (var gameName of games) {
+        const filePath = `./storage/logs/laravel.log`;
+        fs.writeFile(filePath, "", (err) => {
+            if (err) {
+                console.error("Error wiping file contents:", err);
+            } else {
+                console.log("File contents wiped successfully.");
+            }
+        });
+        const filePath1 = `./storage/logs/GameInternal.log`;
+        fs.writeFile(filePath1, "", (err) => {
+            if (err) {
+                console.error("Error wiping file contents:", err);
+            } else {
+                console.log("File contents wiped successfully.");
+            }
+        });
+        const filePath2 = `./storage/logs/1Internal.log`;
+        fs.writeFile(filePath2, "", (err) => {
+            if (err) {
+                console.error("Error wiping file contents:", err);
+            } else {
+                console.log("File contents wiped successfully.");
+            }
+        });
         await testHandleInit(gameName);
         await testHandleSpin(gameName);
     }

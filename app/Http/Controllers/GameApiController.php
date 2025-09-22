@@ -38,12 +38,12 @@ class GameApiController extends Controller
         $user = $allData['user'] ?? null;
         $game = $allData['game'] ?? null;
         $shop = $allData['shop'] ?? null;
-        $parsedBody = $allData['parsedBody'] ?? [];
+        $postData = $allData['postData'] ?? [];
         $sessionId = $allData['sessionId'] ?? null;
         $action = $allData['action'] ?? null;
 
         // Extract game-specific command data and state data from parsedBody
-        $postData = $parsedBody['postData'] ?? $allData; // Fallback to all data for commands like bet.betlevel
+        // $postData = $allData['postData'] ?? $allData; // Fallback to all data for commands like bet.betlevel
         $gameStateData = $parsedBody['gameStateData'] ?? [];
 
         // 3. Validate that essential data is present
@@ -72,9 +72,11 @@ class GameApiController extends Controller
         Log::info('User ID: ' . $userId);
 
         // 6. Execute the game logic and return the response
-        ob_start();
-        $server->handle($action, $userId, $user, $game, $shop, $postData, $gameStateData);
-        $responseContent = ob_get_clean();
+         Log::info('Before handle');
+         ob_start();
+         $server->handle($action, $userId, $user, $game, $shop, $postData, $gameStateData);
+         $responseContent = ob_get_clean();
+         Log::info('After handle, content length: ' . strlen($responseContent));
 
         return response($responseContent)->header('Content-Type', 'application/json');
     }

@@ -36,6 +36,12 @@ class Server
                          $response = '{"responseEvent":"error","responseType":"","serverResponse":"Missing required sid or playerId"}';
                          exit($response);
                      }
+                   
+Log::info('PostData at handle start: ' . json_encode($postData));
+Log::info('slotEvent: ' . ($postData['slotEvent'] ?? 'not set'));
+Log::info('bet.betlevel isset: ' . (isset($postData['bet.betlevel']) ? 'yes' : 'no'));
+Log::info('bet.betlevel value: ' . ($postData['bet.betlevel'] ?? 'not set'));
+                         Log::info('PostData keys: ' . implode(', ', array_keys($postData)));
 
                                             $slotSettings = new SlotSettings($sid, $playerId, $user, $game, $shop, $gameStateData);
 
@@ -44,54 +50,53 @@ class Server
                             $response = '{"responseEvent":"error","responseType":"","serverResponse":"Game is disabled"}';
                             exit( $response );
                         }
-                    $postData = $_GET;
                     $balanceInCents = round($slotSettings->GetBalance() * $slotSettings->CurrentDenom * 100);
                     $result_tmp = [];
                     $aid = '';
                     $postData['slotEvent'] = 'bet';
-                    if( $postData['action'] == 'freespin' ) 
+                    if( $postData['action'] == 'freespin' )
                     {
                         $postData['slotEvent'] = 'freespin';
                         $postData['action'] = 'spin';
                     }
-                    if( $postData['action'] == 'init' || $postData['action'] == 'reloadbalance' ) 
+                    if( $postData['action'] == 'init' || $postData['action'] == 'reloadbalance' )
                     {
                         $postData['action'] = 'init';
                         $postData['slotEvent'] = 'init';
                     }
-                    if( $postData['action'] == 'paytable' ) 
+                    if( $postData['action'] == 'paytable' )
                     {
                         $postData['slotEvent'] = 'paytable';
                     }
-                    if( $postData['action'] == 'initfreespin' ) 
+                    if( $postData['action'] == 'initfreespin' )
                     {
                         $postData['slotEvent'] = 'initfreespin';
                     }
-                    if( isset($postData['bet_denomination']) && $postData['bet_denomination'] >= 1 ) 
+                    if( isset($postData['bet.denomination']) && $postData['bet.denomination'] >= 1 )
                     {
-                        $postData['bet_denomination'] = $postData['bet_denomination'] / 100;
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet_denomination']);
+                        $postData['bet.denomination'] = $postData['bet.denomination'] / 100;
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                        $slotSettings->SetGameData($slotSettings->slotId . 'GameDenom', $postData['bet.denomination']);
                     }
-                    else if( $slotSettings->HasGameData($slotSettings->slotId . 'GameDenom') ) 
+                    else if( $slotSettings->HasGameData($slotSettings->slotId . 'GameDenom') )
                     {
-                        $postData['bet_denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
-                        $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                        $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                        $postData['bet.denomination'] = $slotSettings->GetGameData($slotSettings->slotId . 'GameDenom');
+                        $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                        $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                     }
-                    if( $postData['slotEvent'] == 'bet' && !isset($postData['bet_betlevel']) ) 
+                    if( $postData['slotEvent'] == 'bet' && !isset($postData['bet.betlevel']) )
                     {
                         $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet state"}';
                         exit( $response );
                     }
-                    if( $postData['slotEvent'] == 'bet' ) 
+                    if( $postData['slotEvent'] == 'bet' )
                     {
                         $lines = 20;
-                        $betline = $postData['bet_betlevel'];
+                        $betline = $postData['bet.betlevel'];
                         if( $lines <= 0 || $betline <= 0.0001 ) 
                         {
-                            $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet state"}';
+                            $response = '{"responseEvent":"error","responseType":"' . $postData['slotEvent'] . '","serverResponse":"invalid bet2 state"}';
                             exit( $response );
                         }
                         if( $slotSettings->GetBalance() < ($lines * $betline) ) 
@@ -718,35 +723,35 @@ class Server
                                 5
                             ];
                             $lines = 20;
-                            $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                            $slotSettings->CurrentDenomination = $postData['bet_denomination'];
-                            if( $postData['slotEvent'] != 'freespin' ) 
+                            $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                            $slotSettings->CurrentDenomination = $postData['bet.denomination'];
+                            if( $postData['slotEvent'] != 'freespin' )
                             {
-                                $betline = $postData['bet_betlevel'];
+                                $betline = $postData['bet.betlevel'];
                                 $allbet = $betline * $lines;
                                 $slotSettings->UpdateJackpots($allbet);
-                                if( !isset($postData['slotEvent']) ) 
+                                if( !isset($postData['slotEvent']) )
                                 {
                                     $postData['slotEvent'] = 'bet';
                                 }
                                 $slotSettings->SetBalance(-1 * $allbet, $postData['slotEvent']);
                                 $bankSum = $allbet / 100 * $slotSettings->GetPercent();
-                                $slotSettings->SetBank((isset($postData['slotEvent']) ? $postData['slotEvent'] : ''), $bankSum, $postData['slotEvent']);
+                                $slotSettings->SetBank($bankSum, (isset($postData['slotEvent']) ? $postData['slotEvent'] : ''), $postData['slotEvent']);
                                 $slotSettings->UpdateJackpots($allbet);
                                 $slotSettings->SetGameData('DazzleMeNETBonusWin', 0);
                                 $slotSettings->SetGameData('DazzleMeNETFreeGames', 0);
                                 $slotSettings->SetGameData('DazzleMeNETCurrentFreeGame', 0);
                                 $slotSettings->SetGameData('DazzleMeNETTotalWin', 0);
                                 $slotSettings->SetGameData('DazzleMeNETBet', $betline);
-                                $slotSettings->SetGameData('DazzleMeNETDenom', $postData['bet_denomination']);
+                                $slotSettings->SetGameData('DazzleMeNETDenom', $postData['bet.denomination']);
                                 $slotSettings->SetGameData('DazzleMeNETFreeBalance', sprintf('%01.2f', $slotSettings->GetBalance()) * 100);
                                 $bonusMpl = 1;
                             }
                             else
                             {
-                                $postData['bet_denomination'] = $slotSettings->GetGameData('DazzleMeNETDenom');
-                                $slotSettings->CurrentDenom = $postData['bet_denomination'];
-                                $slotSettings->CurrentDenomination = $postData['bet_denomination'];
+                                $postData['bet.denomination'] = $slotSettings->GetGameData('DazzleMeNETDenom');
+                                $slotSettings->CurrentDenom = $postData['bet.denomination'];
+                                $slotSettings->CurrentDenomination = $postData['bet.denomination'];
                                 $betline = $slotSettings->GetGameData('DazzleMeNETBet');
                                 $allbet = $betline * $lines;
                                 $slotSettings->SetGameData('DazzleMeNETCurrentFreeGame', $slotSettings->GetGameData('DazzleMeNETCurrentFreeGame') + 1);
@@ -1195,7 +1200,7 @@ class Server
                             $wildStr = '';
                             if( $totalWin > 0 ) 
                             {
-                                $slotSettings->SetBank((isset($postData['slotEvent']) ? $postData['slotEvent'] : ''), -1 * $totalWin);
+                                $slotSettings->SetBank(-1 * $totalWin, (isset($postData['slotEvent']) ? $postData['slotEvent'] : ''));
                                 $slotSettings->SetBalance($totalWin);
                                 if( $isWild ) 
                                 {
@@ -1288,7 +1293,7 @@ class Server
                     }
                     
                     $response = $result_tmp[0];
-                        \Log::info('NarcosNET Server.get() called', [
+                        \Log::info('DazzleMeNet Server.get() called', [
                 'request_data' => $response,
                 'game' => $game,
                 'timestamp' => now()->toISOString(),
